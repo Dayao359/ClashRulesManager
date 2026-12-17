@@ -1,0 +1,31 @@
+{% extends "admin/base_site.html" %}
+{% load static %}
+{% block extrastyle %}
+  {{ block.super }}
+  <link rel="stylesheet" href="{% static 'dispatch/board.css' %}">
+{% endblock %}
+{% block breadcrumbs %}
+  <div class="breadcrumbs">
+    <a href="{% url 'admin:index' %}">首页</a>
+    &rsaquo; <a href="{% url 'dispatch:board' %}">策略组调度</a>
+    &rsaquo; {{ title }}
+  </div>
+{% endblock %}
+{% block content %}
+<section class="crm-work dispatch-editor">
+  <p class="dispatch-muted">{% if online %}V2 独立试运行{% else %}V2 本机预览{% endif %} · 当前版本 {{ revision }}</p>
+  <p>{{ description }}</p>
+  {% if details %}
+    <ul class="dispatch-changes">
+      {% for detail in details %}<li>{{ detail }}</li>{% endfor %}
+    </ul>
+  {% endif %}
+  <form method="post">
+    {% csrf_token %}
+    <input type="hidden" name="revision" value="{{ revision }}">
+    {% if issued %}<input type="hidden" name="issued" value="{{ issued }}">{% endif %}
+    <button class="button{% if request.resolver_match.url_name == 'archive' %} danger{% endif %}" type="submit">{{ action_label }}</button>
+    <a href="{% url 'dispatch:board' %}">取消</a>
+  </form>
+</section>
+{% endblock %}

@@ -1,0 +1,22 @@
+{% extends "admin/routing/change_list.html" %}
+{% block description %}
+  <a class="crm-version" href="{% url 'admin:routing_release_changelist' %}">V{{ release.pk|default:0 }}</a>
+  已启用 {{ release.enabled_count|default:0 }} 条，保存后自动发布。
+{% endblock %}
+{% block object-tools-items %}
+  <li><a class="preview-link" href="{% url 'admin:rule_preview' %}">匹配预览</a></li>
+  <li>
+    <details class="crm-dropdown crm-transfer">
+      <summary>导入导出</summary>
+      <div class="crm-popover">
+        <a class="import-link" href="{% url 'admin:rule_import' %}">批量导入</a>
+        <a class="export-link" href="{% url 'admin:rule_export' %}">导出全部</a>
+      </div>
+    </details>
+  </li>
+  {{ block.super }}
+{% endblock %}
+{% block empty_extra %}
+  {% url 'dispatch:board' as board_url %}
+  <a href="{% if board_url %}{{ board_url }}#clients{% else %}{% url 'admin:routing_device_changelist' %}{% endif %}">查看接入设备</a>
+{% endblock %}

@@ -1,0 +1,40 @@
+{% extends "admin/base.html" %}
+{% load static i18n %}
+{% block title %}{{ title }} · Clash Rules Manager{% endblock %}
+{% block responsive %}
+  {{ block.super }}
+  <link rel="stylesheet" href="{% static 'routing/manager.css' %}">
+  <link rel="stylesheet" href="{% static 'routing/lists.css' %}">
+  <link rel="stylesheet" href="{% static 'routing/forms.css' %}">
+  <script src="{% static 'routing/manager.js' %}" defer></script>
+{% endblock %}
+{% block branding %}<div id="site-name">{% url 'dispatch:board' as board_url %}<a href="{% if board_url %}{{ board_url }}{% else %}{% url 'admin:index' %}{% endif %}">{{ site_header|default:"Clash Rules Manager" }}</a></div>{% endblock %}
+{% block usertools %}
+  {% if has_permission %}
+    <div id="user-tools">
+      {% include "admin/color_theme_toggle.html" %}
+      <details class="crm-dropdown crm-account">
+        <summary aria-label="账户菜单"><span>{% firstof user.get_short_name user.get_username %}</span></summary>
+        <div class="crm-popover">
+          {% if user.has_usable_password %}<a class="password" href="{% url 'admin:password_change' %}">{% translate 'Change password' %}</a>{% endif %}
+          <form id="logout-form" method="post" action="{% url 'admin:logout' %}">
+            {% csrf_token %}<button type="submit">{% translate 'Log out' %}</button>
+          </form>
+        </div>
+      </details>
+    </div>
+  {% endif %}
+{% endblock %}
+{% block nav-global %}
+  {% for app in available_apps %}{% if app.app_label == "routing" %}
+    <nav class="crm-quick" aria-label="规则管理">
+    {% url 'dispatch:board' as v2_url %}
+    {% if v2_url %}<a href="{{ v2_url }}" class="model-policy"{% if request.resolver_match.namespace == 'dispatch' %} aria-current="page"{% endif %}>V2 调度</a>{% endif %}
+    {% for model in app.models %}{% if model.admin_url %}
+      {% if not v2_url or model.object_name != 'Policy' %}
+      <a href="{{ model.admin_url }}" class="model-{{ model.object_name|lower }}"{% if model.admin_url in request.path %} aria-current="page"{% endif %}>{{ model.name }}</a>
+      {% endif %}
+    {% endif %}{% endfor %}
+    </nav>
+  {% endif %}{% endfor %}
+{% endblock %}

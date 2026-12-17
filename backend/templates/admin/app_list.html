@@ -1,0 +1,29 @@
+{% load i18n %}
+{% url 'dispatch:board' as v2_url %}
+{% for app in app_list %}
+  <div class="app-{{ app.app_label }} module{% if app.app_url in request.path|urlencode %} current-app{% endif %}">
+    <table>
+      <caption><a href="{{ app.app_url }}" class="section">{{ app.name }}</a></caption>
+        {% if v2_url and app.app_label == 'routing' %}
+        <tr class="model-policy{% if request.resolver_match.namespace == 'dispatch' %} current-model{% endif %}">
+          <th scope="row" id="routing-policy">
+            <a href="{{ v2_url }}"{% if request.resolver_match.namespace == 'dispatch' %} aria-current="page"{% endif %}>V2 调度</a>
+          </th>
+        </tr>
+        {% endif %}
+      {% for model in app.models %}
+        {% if not v2_url or model.object_name != 'Policy' %}
+        <tr class="model-{{ model.object_name|lower }}{% if model.admin_url in request.path|urlencode %} current-model{% endif %}">
+          <th scope="row" id="{{ app.app_label }}-{{ model.object_name|lower }}">
+            {% if model.admin_url %}
+              <a href="{{ model.admin_url }}"{% if model.admin_url in request.path|urlencode %} aria-current="page"{% endif %}>{{ model.name }}</a>
+            {% else %}{{ model.name }}{% endif %}
+          </th>
+        </tr>
+        {% endif %}
+      {% endfor %}
+    </table>
+  </div>
+{% empty %}
+  <p>{% translate "You don’t have permission to view or edit anything." %}</p>
+{% endfor %}

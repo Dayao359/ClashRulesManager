@@ -1,0 +1,7 @@
+{% extends "admin/routing/change_list.html" %}
+{% block object-tools-items %}
+  {% if has_add_permission %}
+    <li><a class="issue" href="{% url 'admin:device_windows' %}">接入 Windows</a></li>
+  {% endif %}
+  {{ block.super }}
+{% endblock %}

@@ -1,0 +1,4 @@
+{% extends "admin/routing/change_list.html" %}
+{% block description %}{% if cl.opts.model_name == "user" %}管理登录账户、后台访问权限和用户组。{% else %}将相同权限分配给一组用户。{% endif %}{% endblock %}
+{% block empty_title %}还没有{{ cl.opts.verbose_name }}{% endblock %}
+{% block empty_help %}通过上方的添加按钮创建第一条记录。{% endblock %}

@@ -1,0 +1,71 @@
+{% extends "admin/change_list.html" %}
+{% load i18n admin_urls admin_list routing_ui %}
+{% block title %}{{ cl.opts.verbose_name_plural }} · Clash Rules Manager{% endblock %}
+{% block content_title %}{% endblock %}
+{% block object-tools %}
+  <div class="crm-heading">
+    <div>
+      <h1>{{ cl.opts.verbose_name_plural }}</h1>
+      <p class="crm-subtitle">{% block description %}{{ cl.model_admin.list_description }}{% endblock %}</p>
+    </div>
+    <ul class="object-tools">
+      {% block object-tools-items %}
+        {% if has_add_permission %}
+        <li>
+          {% url cl.opts|admin_urlname:'add' as add_url %}
+          <a href="{% add_preserved_filters add_url is_popup to_field %}" class="addlink">{% if cl.model_admin.add_label %}{{ cl.model_admin.add_label }}{% else %}添加{{ cl.opts.verbose_name }}{% endif %}</a>
+        </li>
+        {% endif %}
+      {% endblock %}
+    </ul>
+  </div>
+{% endblock %}
+{% block filters %}{% endblock %}
+{% block search %}
+  {% if cl.full_result_count or cl.has_active_filters or cl.query %}
+    {% if cl.search_fields or cl.has_filters %}
+    <div class="crm-toolbar">
+      {% if cl.search_fields %}
+        <form id="changelist-search" method="get" role="search">
+          <input id="searchbar" type="search" name="q" value="{{ cl.query }}" placeholder="{% firstof cl.search_help_text '搜索' %}" aria-label="{% firstof cl.search_help_text '搜索' %}">
+          {% for key, val in cl.params.items %}{% if key != "q" and key != "p" %}<input type="hidden" name="{{ key }}" value="{{ val }}">{% endif %}{% endfor %}
+          <button class="crm-button" type="submit">搜索</button>
+        </form>
+      {% endif %}
+      {% if cl.has_filters or cl.query or cl.has_active_filters %}
+        <nav class="crm-filters" aria-label="筛选条件">
+          {% for spec in cl.filter_specs %}
+            {% with choices=spec|filter_choices:cl %}
+            <details class="crm-dropdown">
+              <summary>
+                {{ spec.title }}{% for choice in choices %}{% if choice.selected and not forloop.first %}<strong>{{ choice.display }}</strong>{% endif %}{% endfor %}
+              </summary>
+              <div class="crm-popover">
+                {% for choice in choices %}<a href="{{ choice.query_string|iriencode }}"{% if choice.selected %} aria-current="true"{% endif %}>{{ choice.display }}</a>{% endfor %}
+              </div>
+            </details>
+            {% endwith %}
+          {% endfor %}
+          {% if cl.has_filters and cl.is_facets_optional %}
+            {% if cl.add_facets %}<a class="crm-count-link" href="{{ cl.remove_facet_link }}">隐藏计数</a>
+            {% else %}<a class="crm-count-link" href="{{ cl.add_facet_link }}">显示计数</a>{% endif %}
+          {% endif %}
+          {% if cl.query or cl.has_active_filters %}<a class="crm-reset" href="{% url cl.opts|admin_urlname:'changelist' %}">清除筛选</a>{% endif %}
+        </nav>
+      {% endif %}
+    </div>
+    {% endif %}
+  {% endif %}
+  {% if not cl.result_count %}
+    <section class="crm-empty">
+      {% if cl.query or cl.has_active_filters %}
+        <h2>没有符合条件的记录</h2><p>更换搜索词或清除筛选条件后重试。</p>
+      {% else %}
+        <h2>{% block empty_title %}{{ cl.model_admin.empty_title }}{% endblock %}</h2>
+        <p>{% block empty_help %}{{ cl.model_admin.empty_help }}{% endblock %}</p>
+        {% block empty_extra %}{% endblock %}
+      {% endif %}
+    </section>
+  {% endif %}
+{% endblock %}
+{% block pagination %}{% if cl.result_count %}{{ block.super }}{% endif %}{% endblock %}

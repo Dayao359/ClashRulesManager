@@ -1,0 +1,18 @@
+{% extends "admin/base_site.html" %}
+{% block title %}创建本机管理员 · Clash Rules Manager{% endblock %}
+{% block bodyclass %}crm-setup{% endblock %}
+{% block usertools %}{% endblock %}
+{% block nav-sidebar %}{% endblock %}
+{% block breadcrumbs %}{% endblock %}
+{% block content %}
+<section class="crm-first">
+  <h1>创建本机管理员</h1>
+  <p>首次使用需要设置登录密码。此账户可管理全部分流规则和设备。</p>
+  <form method="post">
+    {% csrf_token %}
+    {{ form.as_div }}
+    <input type="submit" value="创建账户并进入后台">
+  </form>
+  <p class="crm-muted">仅限本机访问。数据保存在项目的 data 目录。</p>
+</section>
+{% endblock %}

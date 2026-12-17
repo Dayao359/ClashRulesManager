@@ -1,0 +1,50 @@
+{% extends "admin/base_site.html" %}
+{% load static %}
+{% block extrastyle %}
+  {{ block.super }}
+  <link rel="stylesheet" href="{% static 'dispatch/board.css' %}">
+  <style>
+    .dispatch-tags { display: flex; gap: 8px; flex-wrap: wrap; padding: 8px 0 16px; }
+    .dispatch-tags span { padding: 8px 14px; border-radius: 8px; background: var(--brand-tint); color: var(--active-text); font-weight: 600; overflow-wrap: anywhere; }
+  </style>
+{% endblock %}
+{% block breadcrumbs %}
+  <div class="breadcrumbs">
+    <a href="{% url 'admin:index' %}">首页</a> &rsaquo;
+    <a href="{% url 'dispatch:board' %}">策略组调度</a> &rsaquo; 分配预览
+  </div>
+{% endblock %}
+{% block content %}
+  <section class="crm-work dispatch-list">
+    <h2>代理页标签预览</h2>
+    <p class="dispatch-muted">按调度版本 {{ revision }} 生成。这里显示计划分配的标签，实际生效情况需在客户端核对。</p>
+    {% if not enabled %}
+      <p role="status">该设备尚未启用 V2 下载。下列分配暂不下发。<a href="{% url 'dispatch:clients' %}">管理接入设备</a></p>
+    {% elif online %}
+      <p><a class="button" href="{% url 'dispatch:issue' device.pk %}">{% if device.issued_at %}重新{% endif %}签发 V2 凭据</a></p>
+    {% endif %}
+    <div class="dispatch-tags">
+      {% for name in labels %}<span>{{ name }}</span>{% empty %}暂无需要选节点的策略组。{% endfor %}
+    </div>
+    <h2>规则集顺序</h2>
+    {% if groups %}
+      <table aria-label="规则集顺序">
+        <thead><tr><th>顺序</th><th>规则集</th><th>客户端策略</th><th>启用条数</th></tr></thead>
+        <tbody>
+        {% for group in groups %}
+          <tr>
+            <td>{{ group.priority }}</td>
+            <td><a href="{% url 'dispatch:edit' group.key %}">{{ group.key }}</a></td>
+            <td>{{ group.name }}</td>
+            <td>{{ group.count }}</td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+      <p class="dispatch-muted">DIRECT 和 REJECT 由内核直接处理。多个规则集使用相同策略时，只显示一个标签。</p>
+    {% else %}
+      <p>暂未分配规则集。可以在策略组编辑页勾选此设备。</p>
+    {% endif %}
+    <a class="button" href="{% url 'dispatch:board' %}#clients">返回调度页</a>
+  </section>
+{% endblock %}

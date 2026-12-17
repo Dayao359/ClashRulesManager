@@ -1,0 +1,26 @@
+{% extends "routing/base.html" %}
+{% block work %}
+<p>按策略组顺序、组内顺序预览已启用的共享规则。不会查询 DNS，也不包含本机进程规则、设备覆写或默认出口。</p>
+<form method="post">
+  {% csrf_token %}
+  <label for="query">域名或 IP 地址</label>
+  <div class="crm-controls">
+    <input type="text" name="query" id="query" value="{{ query }}" placeholder="example.com" maxlength="253" required autocapitalize="off">
+    <input type="submit" value="预览匹配">
+  </div>
+</form>
+<p><a href="{{ list_url }}">返回规则列表</a></p>
+{% if error %}<p class="errornote">{{ error }}</p>
+{% elif query %}
+  {% if matches %}
+  <h2>首个命中 · {{ matches.0.policy.target }}</h2>
+  <p>共命中 {{ matches|length }} 条。移除靠前的规则后，后面的匹配仍可能生效。</p>
+  <table>
+    <thead><tr><th>顺序</th><th>匹配条件</th><th>策略组</th></tr></thead>
+    <tbody>{% for r in matches %}
+      <tr><td>{{ forloop.counter }}</td><td><a href="{% url 'admin:routing_rule_change' r.id %}">{{ r.kind }},{{ r.value }}</a></td><td>{{ r.policy }}</td></tr>
+    {% endfor %}</tbody>
+  </table>
+  {% else %}<p>未命中共享规则，后续行为由本机配置决定。</p>{% endif %}
+{% endif %}
+{% endblock %}

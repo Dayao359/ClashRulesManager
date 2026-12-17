@@ -1,0 +1,15 @@
+{% extends "routing/base.html" %}
+{% block work %}
+<p>每行填写一条规则，依次为类型、匹配内容、策略标识。也可以粘贴本后台导出的 JSON 数组。</p>
+<pre class="crm-example">DOMAIN-SUFFIX,example.com,openai
+DOMAIN,docs.example.net,github
+IP-CIDR,192.0.2.0/24,direct</pre>
+<p>可用标识　{% for item in policies %}<code>{{ item.key }}</code> {% endfor %}</p>
+<p>仅追加规则。重复或格式错误时整批取消。请勿粘贴机场配置、订阅链接或节点信息。</p>
+<form method="post">
+  {% csrf_token %}
+  {{ form.as_div }}
+  <input type="submit" value="校验并导入">
+  <a href="{{ list_url }}">返回规则列表</a>
+</form>
+{% endblock %}

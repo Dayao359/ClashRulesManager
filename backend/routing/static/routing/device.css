@@ -1,0 +1,23 @@
+#content .crm-windows input[type=text] { width: 100%; max-width: 28rem; }
+#content .crm-windows fieldset { margin: 24px 0; padding: 0; border: 0; min-width: 0; }
+#content .crm-windows legend { color: var(--ink); font-size: 15px; font-weight: 600; padding: 0; }
+.crm-picks { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%, 154px),1fr)); gap: 8px; }
+#content .crm-picks label {
+  display: flex; gap: 10px; align-items: center; padding: 12px; margin: 0;
+  border: 1px solid var(--line); border-radius: 9px; cursor: pointer; min-width: 0;
+}
+#content .crm-picks label:has(:checked) { color: var(--brand); background: var(--brand-tint); }
+.crm-picks input { flex: none; margin: 0; accent-color: var(--brand); }
+.crm-copy-bar { display: flex; gap: 6px 12px; flex-wrap: wrap; align-items: center; margin: 20px 0 10px; }
+.crm-copy-bar strong { margin-right: auto; font-size: 16px; }
+.crm-copy-bar [role=status] { color: var(--brand); flex-basis: 100%; }
+.crm-copy-bar [role=status]:empty { display: none; }
+#content .crm-work textarea.crm-code { font: 13px/1.55 Consolas, monospace; white-space: pre; resize: vertical; }
+.crm-steps { line-height: 1.8; padding-left: 22px; }
+.crm-steps li { margin: 6px 0; }
+.crm-yaml { padding: 15px 0; margin: 20px 0; border-block: 1px solid var(--line); }
+.crm-yaml summary { color: var(--brand); font-weight: 600; cursor: pointer; }
+@media (max-width: 560px) {
+  #content .crm-copy-bar .button { width: 100%; }
+  .crm-picks { grid-template-columns: repeat(2, minmax(0,1fr)); }
+}

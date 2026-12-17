@@ -1,0 +1,10 @@
+{% extends "admin/base_site.html" %}
+{% block breadcrumbs %}<div class="breadcrumbs"><a href="{% url 'admin:index' %}">首页</a> › <a href="{% url 'dispatch:board' %}">策略组调度</a> › {{ title }}</div>{% endblock %}
+{% block content %}
+<section class="crm-work">
+  <h2>{{ device.name }}</h2>
+  <p>仅显示一次。请将下面这一行保存到本机私密文件，供同步程序的 <code>--token-file</code> 参数使用。请勿分享或截图。</p>
+  <p><code style="overflow-wrap:anywhere;user-select:all">{{ token }}</code></p>
+  <a class="crm-button" href="{% url 'dispatch:board' %}">已保存，返回策略组</a>
+</section>
+{% endblock %}

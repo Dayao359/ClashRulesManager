@@ -1,0 +1,23 @@
+{% extends "routing/base.html" %}
+{% load static %}
+{% block responsive %}
+  {{ block.super }}
+  <link rel="stylesheet" href="{% static 'routing/device.css' %}">
+{% endblock %}
+{% block work %}
+<h2>Clash Verge 接入脚本</h2>
+<p>每台电脑使用自己的设备名和下载凭据。规则每 5 分钟更新，节点和机场订阅由电脑自己管理。</p>
+{% if local %}<p class="crm-alert">当前使用本机地址。为其他电脑生成脚本时，请登录正式站。</p>{% endif %}
+<form method="post" class="crm-windows">{% csrf_token %}
+  {{ form.non_field_errors }}
+  {{ form.name.label_tag }}{{ form.name.errors }}{{ form.name }}
+  <fieldset>
+    <legend>同步策略组</legend>
+    <p>只勾选本机已有的同名策略组。DIRECT 和 REJECT 为内置策略。若组名不同，请用<a href="{% url 'admin:routing_device_add' %}">添加设备</a>设置本机名称。</p>
+    {{ form.policies.errors }}
+    <div class="crm-picks">{% for option in form.policies %}{{ option }}{% endfor %}</div>
+  </fieldset>
+  <button type="submit" class="button">生成 Clash Verge 接入脚本</button>
+  <a href="{{ list_url }}">取消</a>
+</form>
+{% endblock %}

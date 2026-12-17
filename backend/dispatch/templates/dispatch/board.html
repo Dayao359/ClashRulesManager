@@ -1,0 +1,148 @@
+{% extends "admin/base_site.html" %}
+{% load static %}
+{% block extrastyle %}
+  {{ block.super }}
+  <link rel="stylesheet" href="{% static 'dispatch/board.css' %}">
+{% endblock %}
+{% block breadcrumbs %}
+  <div class="breadcrumbs">
+    <a href="{% url 'admin:index' %}">首页</a> &rsaquo; 策略组调度
+  </div>
+{% endblock %}
+{% block content_title %}{% endblock %}
+{% block content %}
+<div class="crm-heading">
+  <div>
+    <h1>策略组调度</h1>
+    <p class="crm-subtitle">{% if online %}V2 独立试运行 · 和 V1 分开保存{% else %}V2 本机预览 · 变更仅用于本机测试{% endif %} · 当前版本 {{ revision }}</p>
+  </div>
+  <ul class="object-tools">
+    <li><a href="{% url 'dispatch:clients' %}">管理接入设备</a></li>
+    <li><a class="addlink" href="{% url 'dispatch:add' %}">添加策略组</a></li>
+  </ul>
+</div>
+<nav class="dispatch-jump" aria-label="本页目录">
+  <a href="#groups">策略组 <span>{{ active_groups|length }}</span></a>
+  <a href="#clients">设备 <span>{{ clients|length }}</span></a>
+  <a href="#archive">归档 <span>{{ archived_groups|length }}</span></a>
+  <a href="#history">调度历史</a>
+</nav>
+
+<section class="crm-work dispatch-list" id="groups" aria-labelledby="group-title">
+  <h2 id="group-title">当前策略组</h2>
+  {% if active_groups %}
+  <table aria-labelledby="group-title">
+    <thead><tr><th>名称</th><th>顺序</th><th>规则数</th><th>分配设备</th><th class="dispatch-end">操作</th></tr></thead>
+    <tbody>
+    {% for group in active_groups %}
+      <tr>
+        <td class="dispatch-name">
+          <div>
+            <a href="{% url 'dispatch:edit' group.key %}">{{ group.name }}</a>
+            {% if group.builtin %}<span class="dispatch-muted">内置</span>{% endif %}
+            <small>{{ group.key }}</small>
+          </div>
+        </td>
+        <td>{{ group.priority }}</td>
+        <td>{{ group.rule_count }}</td>
+        <td>
+          {% if group.device_names %}{{ group.device_names|join:"、" }}{% else %}<span class="dispatch-muted">未分配</span>{% endif %}
+        </td>
+        <td class="dispatch-end">
+          <div class="dispatch-actions">
+            <a class="crm-row-action edit" href="{% url 'dispatch:edit' group.key %}" aria-label="编辑 {{ group.name }}">编辑</a>
+            {% if not group.builtin %}<a class="crm-row-action dispatch-archive" href="{% url 'dispatch:archive' group.key %}" aria-label="归档 {{ group.name }}">归档</a>{% endif %}
+          </div>
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+    <p class="dispatch-empty">暂无策略组。添加策略组后，可以指定接收它的设备。</p>
+  {% endif %}
+</section>
+
+<section class="crm-work dispatch-list" id="clients" aria-labelledby="client-title">
+  <div class="dispatch-section-title">
+    <h2 id="client-title">接入设备</h2>
+    <a class="button" href="{% url 'dispatch:new_device' %}">新增测试设备</a>
+  </div>
+  <p class="dispatch-muted">{% if online %}原设备默认不接入。启用后点设备名签发独立的 V2 凭据。{% else %}测试设备的凭据仅在首次生成时显示一次，请妥善保存。{% endif %}</p>
+  {% if clients %}
+  <table aria-labelledby="client-title">
+    <thead><tr><th>设备名称</th><th>调度状态</th><th>最近请求</th><th>响应版本</th></tr></thead>
+    <tbody>
+    {% for client in clients %}
+      <tr>
+        <td class="dispatch-name"><a href="{% url 'dispatch:preview' client.id %}">{{ client.name }}</a><small>查看分配预览</small></td>
+        <td>
+          {% if not client.active %}<span class="crm-status">已停用</span>
+          {% elif client.enabled and not client.issued %}<span class="crm-status">待签发</span>
+          {% elif client.enabled %}<span class="crm-status is-active">已启用</span>
+          {% else %}<span class="crm-status">未启用</span>{% endif %}
+        </td>
+        <td>{% if client.last_check %}{{ client.last_check|date:"Y年n月j日 H时i分s秒" }}{% else %}尚无请求{% endif %}</td>
+        <td>{{ client.last_revision|default_if_none:"—" }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+    <p class="dispatch-empty">还没有设备。先新增一台测试设备，再为它分配策略组。</p>
+  {% endif %}
+</section>
+
+<section class="crm-work dispatch-list" id="archive" aria-labelledby="archive-title">
+  <h2 id="archive-title">已归档</h2>
+  {% if archived_groups %}
+  <table aria-labelledby="archive-title">
+    <thead><tr><th>名称</th><th>规则数</th><th class="dispatch-end">操作</th></tr></thead>
+    <tbody>
+    {% for group in archived_groups %}
+      <tr>
+        <td class="dispatch-name"><div><strong>{{ group.name }}</strong><small>{{ group.key }}</small></div></td>
+        <td>{{ group.rule_count }}</td>
+        <td class="dispatch-end">
+          <div class="dispatch-actions">
+            <a class="crm-row-action restore" href="{% url 'dispatch:restore' group.key %}" aria-label="恢复 {{ group.name }}">恢复</a>
+          </div>
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+    <p class="dispatch-empty">暂无已归档的策略组。</p>
+  {% endif %}
+</section>
+
+<section class="crm-work dispatch-list" id="history" aria-labelledby="history-title">
+  <h2 id="history-title">调度历史</h2>
+  {% if history %}
+  <table aria-labelledby="history-title">
+    <thead><tr><th>版本</th><th>变更内容</th><th>发布时间</th><th class="dispatch-end">操作</th></tr></thead>
+    <tbody>
+    {% for item in history %}
+      <tr>
+        <td><strong>{{ item.id }}</strong></td>
+        <td>{{ item.summary }}</td>
+        <td>{{ item.created|date:"Y年n月j日 H时i分s秒" }}</td>
+        <td class="dispatch-end">
+          <div class="dispatch-actions">
+            {% if item.id == revision %}
+              <span class="crm-status is-active">当前版本</span>
+            {% else %}
+              <a class="crm-row-action restore" href="{% url 'dispatch:rollback' item.id %}" aria-label="恢复到版本 {{ item.id }}">恢复此版本</a>
+            {% endif %}
+          </div>
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+    <p class="dispatch-empty">尚无调度记录。</p>
+  {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,45 @@
+{% extends "routing/base.html" %}
+{% load static %}
+{% block responsive %}
+  {{ block.super }}
+  <link rel="stylesheet" href="{% static 'routing/device.css' %}">
+{% endblock %}
+{% block work %}
+<h2>{{ device.name }}</h2>
+<p>规则源 <code>{{ url }}</code> · 每 300 秒检查更新</p>
+{% if local %}<p class="crm-alert">当前为本机测试地址，只有这台电脑可以使用。请勿把此片段用于手机或服务器。</p>{% endif %}
+{% if config %}
+  <p class="crm-alert"><strong>仅本次显示下载凭据。</strong> 脚本和 YAML 使用同一凭据，任选一种。请勿分享，使用后清理剪贴板。</p>
+  <div class="crm-copy-bar">
+    <strong>Clash Verge 接入脚本</strong>
+    <button class="button" type="button" data-copy="verge-script">复制脚本</button>
+    <span role="status" aria-live="polite"></span>
+  </div>
+  <textarea id="verge-script" class="crm-code" readonly rows="8" wrap="off" aria-label="Clash Verge 接入脚本" spellcheck="false" autocomplete="off">{{ script }}</textarea>
+  <ol class="crm-steps">
+    <li>在 Verge 的「订阅」页打开「全局扩展脚本」，先备份。已有自定义脚本时，请合并逻辑，保留一个 main 函数。</li>
+    <li>粘贴并保存，在首页选择「规则」。如果缺少已绑定的策略组或已有同名规则集，脚本会跳过该配置。</li>
+    <li>等待一个更新周期，在接入设备中确认各组的最近请求。无需更新机场订阅。</li>
+  </ol>
+  <details class="crm-yaml">
+    <summary>其他 Mihomo 客户端 · YAML 配置片段</summary>
+    <p>合并 rule-providers 和 rules，保留原有节点、本地例外与兜底。请手动移除已迁移的旧规则，避免重复匹配。</p>
+    <div class="crm-copy-bar">
+      <button class="button" type="button" data-copy="yaml-config">复制 YAML</button>
+      <span role="status" aria-live="polite"></span>
+    </div>
+    <textarea id="yaml-config" class="crm-code" readonly rows="12" wrap="off" aria-label="设备专属配置" spellcheck="false" autocomplete="off">{{ config }}</textarea>
+  </details>
+  <script src="{% static 'routing/device.js' %}" defer></script>
+  <a href="{{ list_url }}">返回设备列表</a>
+{% else %}
+  <ul>{% for binding in bindings %}<li>{{ binding }}</li>{% endfor %}</ul>
+  <p>同时生成 Clash Verge 接入脚本与 Mihomo YAML。更换绑定、组名或组顺序时，需同步修改客户端的映射。</p>
+  {% if device.issued_at %}<p class="crm-alert">重新签发会立即撤销旧凭据。已接入的设备需要更换凭据才能继续下载。</p>{% endif %}
+  <form method="post">{% csrf_token %}
+    <input type="hidden" name="issued" value="{% if device.issued_at %}{{ device.issued_at.isoformat }}{% endif %}">
+    <button type="submit" class="button{% if device.issued_at %} danger{% endif %}" name="confirm" value="yes">{% if device.issued_at %}撤销旧凭据并重新签发{% else %}签发并查看配置{% endif %}</button>
+    <a href="{{ list_url }}">取消</a>
+  </form>
+{% endif %}
+{% endblock %}

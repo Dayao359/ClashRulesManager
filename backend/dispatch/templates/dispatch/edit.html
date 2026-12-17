@@ -1,0 +1,49 @@
+{% extends "admin/base_site.html" %}
+{% load static %}
+{% block extrastyle %}
+  {{ block.super }}
+  <link rel="stylesheet" href="{% static 'dispatch/board.css' %}">
+{% endblock %}
+{% block breadcrumbs %}
+  <div class="breadcrumbs">
+    <a href="{% url 'admin:index' %}">首页</a>
+    &rsaquo; <a href="{% url 'dispatch:board' %}">策略组调度</a>
+    &rsaquo; {{ title }}
+  </div>
+{% endblock %}
+{% block content %}
+<section class="crm-work dispatch-editor">
+  <p class="dispatch-muted">{% if online %}V2 独立试运行{% else %}V2 本机预览{% endif %} · 当前版本 {{ revision }}</p>
+  {% if help_text %}<p>{{ help_text }}</p>{% endif %}
+  <form method="post">
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+    {% for hidden in form.hidden_fields %}{{ hidden.errors }}{{ hidden }}{% endfor %}
+    {% for field in form.visible_fields %}
+      {% if field.name == "devices" or field.name == "groups" %}
+        <fieldset class="dispatch-field">
+          <legend>{{ field.label }}</legend>
+          {{ field.errors }}
+          {% if field.help_text %}<p class="dispatch-hint" id="{{ field.auto_id }}_helptext">{{ field.help_text }}</p>{% endif %}
+          <div class="dispatch-options">
+            {% for option in field %}
+              <label for="{{ option.id_for_label }}">{{ option.tag }} <span>{{ option.choice_label }}</span></label>
+            {% empty %}
+              <span class="dispatch-muted">{% if field.name == "groups" %}暂无可选策略组。{% else %}暂无可选设备。请先在策略组调度页新增测试设备。{% endif %}</span>
+            {% endfor %}
+          </div>
+        </fieldset>
+      {% else %}
+        <div class="dispatch-field">
+          <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+          {{ field.errors }}
+          {{ field }}
+          {% if field.help_text %}<p class="dispatch-hint" id="{{ field.auto_id }}_helptext">{{ field.help_text }}</p>{% endif %}
+        </div>
+      {% endif %}
+    {% endfor %}
+    <button class="button" type="submit">保存</button>
+    <a href="{% url 'dispatch:board' %}">取消</a>
+  </form>
+</section>
+{% endblock %}

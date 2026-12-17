@@ -1,0 +1,243 @@
+/* Routing lists share one toolbar and preserve the Django result table. */
+.crm-heading, .crm-toolbar, .crm-filters, #changelist-search {
+    display: flex; flex-wrap: wrap; align-items: center;
+}
+.crm-heading { justify-content: space-between; gap: 16px 24px; margin-bottom: 24px; }
+#content .crm-heading h1 { margin-bottom: 6px; }
+#content .crm-heading .crm-subtitle { color: var(--muted); line-height: 1.7; margin: 0; text-wrap: pretty; }
+#content .crm-heading .object-tools { float: none; }
+.crm-version { font-weight: 650; padding-right: 5px; }
+:is(.app-routing,.app-auth) #changelist { display: block; min-height: 0; background: none; overflow: visible; }
+:is(.app-routing,.app-auth) #changelist .changelist-form-container { width: 100%; max-width: none; }
+.crm-toolbar { gap: 12px 16px; margin: 0 0 16px; justify-content: space-between; }
+#changelist .crm-toolbar #changelist-search {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--gap);
+    flex: 1 1 286px; max-width: 440px; min-width: 0; align-items: center; margin: 0; position: relative;
+}
+#changelist-search .crm-button { min-width: 64px; }
+.crm-toolbar #changelist-search::before {
+    content: ""; position: absolute; left: 12px; width: 18px; height: 18px;
+    pointer-events: none; background: var(--muted); mask: url(icons/search.svg) center / contain no-repeat;
+}
+#changelist #searchbar {
+    inline-size: 100%; min-width: 0; padding-left: 38px; height: var(--control-h);
+    background: var(--surface);
+}
+.crm-filters { gap: var(--gap); }
+#changelist .crm-dropdown summary { padding-inline: 12px; font-weight: 500; font-size: 13px; }
+#changelist .crm-dropdown summary strong { max-width: 14ch; color: var(--brand); text-overflow: ellipsis; overflow: hidden; }
+#changelist .crm-dropdown summary:has(strong) { border-color: var(--brand); }
+.crm-count-link, .crm-reset { display: inline-flex; align-items: center; min-height: var(--control-h); font-size: 13px; padding: 0 4px; }
+.crm-count-link:hover, .crm-reset:hover { text-decoration: underline; }
+#changelist .crm-empty {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    border: 1px solid var(--line); border-radius: var(--panel-radius);
+    padding: 56px 24px; background: var(--surface); text-align: center;
+}
+#changelist .crm-empty::before { --icon-size: 44px; color: var(--brand); margin-bottom: 16px; }
+#changelist .crm-toolbar + .crm-empty::before { --icon: url(icons/list-search.svg); }
+#changelist .crm-empty h2 { background: none; color: var(--ink); font-weight: 650; font-size: 18px; letter-spacing: 0; padding: 0; }
+#changelist .crm-empty p { margin: 8px 0 0; color: var(--muted); max-width: 32em; line-height: 1.75; text-wrap: balance; }
+#changelist .crm-empty a { display: inline-block; font-weight: 600; margin-top: 12px; }
+/* Keep the action controls in flow. Selection changes never insert a panel above the rows. */
+#changelist #changelist-form .actions {
+    display: flex; align-items: center; gap: var(--gap); width: 100%; margin: 0 0 8px;
+    background: none; border: 0; border-bottom: 1px solid var(--line);
+    padding: 0 0 12px; box-sizing: border-box; min-height: 0; overflow: visible;
+}
+#changelist .actions .crm-selection {
+    display: flex; align-items: center; flex-wrap: wrap; gap: 0 14px;
+    margin-right: auto; color: var(--muted); min-width: 0; font-variant-numeric: tabular-nums;
+}
+#changelist .actions .crm-selection span:not(.hidden) {
+    display: inline-block; font-size: 13px; color: inherit; padding: 0; margin: 0;
+}
+#changelist .actions .crm-selection a { display: inline-flex; align-items: center; min-height: 30px; font-weight: 550; }
+#changelist .actions .crm-selection a:hover { text-decoration: underline; }
+#changelist .actions .button, #changelist .actions select {
+    min-height: var(--control-h); height: auto; margin: 0; flex: none; font-size: 14px;
+    padding: 6px 12px; border-radius: var(--control-radius);
+}
+#changelist .actions select { width: 124px; padding-right: 20px; }
+#content #changelist .actions .button:enabled { color: white; border-color: var(--button-bg); background: var(--button-bg); }
+#content #changelist .actions .button:enabled:hover { background: var(--button-hover-bg); }
+#changelist-form:has(.action-select:checked) .actions .crm-selection { color: var(--active-text); font-weight: 600; }
+
+:is(.app-routing,.app-auth) #changelist-form .results { overflow-x: visible; }
+#changelist #result_list, .crm-work table {
+    width: 100%; border-collapse: separate; border-spacing: 0 8px;
+    background: none; table-layout: auto; font-variant-numeric: tabular-nums;
+}
+#changelist #result_list tr, .crm-work tr { background: transparent; }
+.crm-sort, .crm-select-all { display: none; }
+#changelist #result_list thead th, .crm-work th {
+    background: none; border: 0; font-size: 13px; font-weight: 550;
+    letter-spacing: 0; color: var(--muted); padding: 0 12px; vertical-align: middle;
+}
+#result_list thead th .text :is(a,span) { color: var(--muted); padding: 6px 0; font-weight: 550; }
+#result_list thead th .text a:hover { color: var(--brand); text-decoration: underline; }
+#result_list thead th.sorted .text a { color: var(--brand); }
+#result_list thead th .sortoptions { margin: 3px 0 0 8px; }
+#result_list thead th .sortoptions a { padding: 0; }
+#changelist #result_list :is(tbody th,tbody td), .crm-work tbody td {
+    border: solid var(--line); border-width: 1px 0; background: var(--row-surface, var(--surface));
+    text-align: left; vertical-align: middle; padding: 14px 12px; line-height: 1.55;
+    font-size: 14px; font-weight: 400; color: var(--ink); white-space: normal;
+    overflow-wrap: anywhere; transition: background-color var(--ease);
+}
+#changelist #result_list tbody tr > :first-child, .crm-work tbody tr > :first-child {
+    border-left-width: 1px; padding-left: var(--inset); border-radius: 12px 0 0 12px;
+}
+#changelist #result_list tbody tr > :last-child, .crm-work tbody tr > :last-child {
+    border-right-width: 1px; padding-right: var(--inset); border-radius: 0 12px 12px 0;
+}
+#changelist #result_list thead th:first-child, .crm-work th:first-child { padding-left: var(--inset); }
+#changelist #result_list thead :is(th:last-child, th:has(+ .crm-sort)), .crm-work th:last-child { padding-right: var(--inset); }
+#changelist #result_list :is(.column-edit_link,.column-device_actions,.column-restore_link,
+    tbody .field-edit_link,tbody .field-device_actions,tbody .field-restore_link) { text-align: right; width: 1%; white-space: nowrap; }
+#changelist #result_list .crm-row-action + .crm-row-action { margin-left: 5px; }
+#result_list .crm-excerpt { display: block; min-width: 0; }
+#result_list .crm-excerpt > span {
+    display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3; line-clamp: 3;
+}
+#result_list .crm-excerpt.expanded > span { display: block; overflow: visible; }
+#result_list .crm-excerpt > span:focus-within { outline: 2px solid var(--focus); }
+#content .crm-excerpt button {
+    min-height: 32px; color: var(--brand); cursor: pointer; background: none;
+    border: none; padding: 0 4px 0 0; font-size: 13px; font-weight: 550;
+}
+#content .crm-excerpt button:hover { text-decoration: underline; }
+#changelist #result_list tbody tr:hover, .crm-work tbody tr:hover { --row-surface: var(--subtle); }
+#changelist #result_list tbody :is(tr.selected, tr:has(.action-select:checked)) { --row-surface: var(--brand-tint); }
+#changelist #result_list tbody th a, .crm-work table a { font-weight: 650; color: var(--ink); }
+#changelist #result_list tbody th a:hover, .crm-work table a:hover { color: var(--brand); text-decoration: underline; }
+#changelist #result_list tbody :is(.field-note,.field-created,.field-last_download,.field-issued_at) {
+    color: var(--muted); font-size: 13px;
+}
+#changelist #result_list tbody :is(.field-target,.field-name,.field-value,.field-summary,.field-note,.field-policy) {
+    max-width: 19em; word-break: break-word; min-width: 6em;
+}
+#changelist #result_list :is(.field-position, .field-priority, .field-enabled_count) { font-variant-numeric: tabular-nums; }
+#changelist #result_list .field-key { color: var(--muted); font-family: var(--font-family-monospace); }
+#changelist #result_list :is(.field-kind, .field-status, .field-version) { white-space: nowrap; }
+#changelist #result_list :is(.action-checkbox,.action-checkbox-column) { width: 18px; text-align: center; padding-right: 4px; }
+#changelist #result_list input[type=checkbox] { margin: 0; vertical-align: middle; }
+.crm-status {
+    display: inline-flex; gap: 7px; align-items: center;
+    padding: 4px 10px; border-radius: 20px; background: var(--subtle);
+    color: var(--muted); font-weight: 550; font-size: 13px; line-height: 1.5;
+}
+.crm-status::before { content: ""; height: 7px; width: 7px; border-radius: 50%; background: var(--muted); }
+.crm-status.is-active { background: var(--brand-tint); color: var(--active-text); }
+.crm-status.is-active::before { background: var(--active-dot); }
+:is(.app-routing,.app-auth) #changelist .paginator { margin: 0; background: none; padding: 12px 0; border: 0; }
+#changelist .paginator a:link, #changelist .paginator a:visited, #changelist .paginator .this-page {
+    display: inline-block; min-width: 32px; box-sizing: border-box; text-align: center;
+    line-height: 32px; background: var(--surface); color: var(--brand);
+    border-radius: 6px; padding: 0 8px; margin: 2px;
+}
+#changelist .paginator .this-page, #changelist .paginator a:hover { background: var(--button-bg); color: white; }
+
+@media (max-width: 1160px) and (min-width: 1051px), (max-width: 870px) {
+    #changelist #result_list :is(tbody td,tbody th,thead th) { padding-inline: 8px; }
+    #changelist #result_list :is(tbody td,tbody th) { font-size: 13px; }
+    #changelist #result_list tbody :is(.field-value, .field-summary, .field-note, .field-policy) { min-width: 3.5em; }
+}
+@media (max-width: 720px) {
+    .crm-heading { align-items: flex-start; gap: 16px; margin-bottom: 18px; }
+    .change-list #content .crm-heading .object-tools:not(:empty) { flex: auto; justify-content: flex-start; }
+    .change-list #content .crm-heading .object-tools:has(li:nth-child(2)) {
+        display: grid; width: 100%; grid-template-columns: repeat(2,minmax(0,1fr));
+    }
+    .change-list #content .crm-heading .object-tools:has(li:nth-child(3)) {
+        grid-template-columns: repeat(3,minmax(0,1fr));
+    }
+    #content .crm-heading .object-tools > li > a, #content .crm-heading .object-tools summary { width: 100%; padding-inline: 8px; }
+    #content .crm-heading .object-tools .crm-popover { left: 50%; right: auto; transform: translateX(-50%); }
+    #content .crm-heading .object-tools .crm-popover a { padding-inline: 12px; }
+    .change-list #content .crm-heading .object-tools:has(li:only-child) li { width: 100%; }
+    #content .crm-heading .object-tools:not(:has(li)) { display: none; }
+    .crm-toolbar { margin-bottom: 8px; align-items: stretch; }
+    #changelist .crm-toolbar #changelist-search { flex-basis: 100%; max-width: none; }
+    #changelist #searchbar { inline-size: 100%; }
+    #changelist .crm-dropdown summary { padding: 6px 9px; gap: 4px; }
+    .crm-filters { gap: 4px 6px; }
+    .crm-count-link, .crm-reset { font-size: 12px; }
+    #changelist #changelist-form .actions { padding-block: 6px 10px; margin: 0; }
+    #content #changelist .actions select { width: 110px; padding-inline: 9px; font-size: 14px; }
+    #changelist .actions .crm-selection { gap: 6px; }
+    /* Use the native headers as a fallback if JavaScript is unavailable. */
+    :is(.app-routing,.app-auth) #changelist #result_list, :is(.app-routing,.app-auth) #result_list thead,
+    :is(.app-routing,.app-auth) #result_list tbody { display: block; }
+    :is(.app-routing,.app-auth) #result_list thead tr { display: flex; align-items: center; flex-wrap: wrap; gap: 0 12px; margin: 4px 0; }
+    :is(.app-routing,.app-auth) #changelist #result_list thead tr th { padding: 0; display: block; font-size: 12px; width: auto; }
+    :is(.app-routing,.app-auth) #changelist #result_list thead tr th:not(.sortable,.action-checkbox-column,.crm-sort),
+    :is(.app-routing,.app-auth) #changelist #result_list thead tr:has(.crm-sort) th.sortable { display: none; }
+    :is(.app-routing,.app-auth) #changelist #result_list thead tr th.crm-sort { margin-left: auto; overflow: visible; }
+    :is(.app-routing,.app-auth) #changelist #result_list .crm-sort summary {
+        min-height: 40px; border: 0; padding: 0 4px; background: transparent; color: var(--brand);
+    }
+    :is(.app-routing,.app-auth) #changelist #result_list .crm-select-all {
+        display: inline-flex; align-items: center; vertical-align: middle; min-height: 40px;
+        padding-left: 8px; font-size: 13px; color: var(--muted); cursor: pointer;
+    }
+    :is(.app-routing,.app-auth) #changelist #result_list thead .action-checkbox-column .text span { padding: 0; }
+    #result_list thead .sortoptions { padding-top: 6px; }
+    #result_list thead th .text a { padding: 12px 0; }
+    :is(.app-routing,.app-auth) #changelist #result_list tbody tr {
+        display: grid; grid-template-columns: auto minmax(0,1fr) auto;
+        padding: 12px 16px; margin-bottom: 12px; gap: 6px 0;
+        background: var(--row-surface,var(--surface)); border-radius: 12px; border: 1px solid var(--line);
+    }
+    :is(.app-routing,.app-auth) #changelist #result_list tbody tr > :is(td,th):nth-child(n) {
+        grid-column: 1 / -1; min-width: 0; max-width: none; width: auto; min-height: auto;
+        padding: 0; margin: 0; border: none; border-radius: 0; background: none; text-align: left;
+        white-space: normal; font-size: 14px; line-height: 1.6; overflow-wrap: anywhere;
+    }
+    :is(.app-routing,.app-auth) #changelist #result_list tbody tr > .action-checkbox:nth-child(n) {
+        grid-column: 1; grid-row: 1; align-self: center; padding: 8px 12px 8px 0;
+    }
+    :is(.app-routing,.app-auth) #changelist #result_list tbody tr > th:nth-child(n) {
+        grid-column: 2; grid-row: 1; align-self: center; padding: 6px 8px 6px 0; font-size: 16px;
+    }
+    :is(.app-routing,.app-auth) #changelist #result_list tbody tr > .field-status:nth-child(n) {
+        grid-row: 1; grid-column: 3; align-self: center;
+    }
+    :is(.app-routing,.app-auth) #changelist #result_list tbody tr > td[data-label]:not(.action-checkbox,.field-status,
+    .field-edit_link,.field-restore_link,.field-device_actions) {
+        display: grid; grid-template-columns: 86px minmax(0,1fr); gap: 6px;
+    }
+    :is(.app-routing,.app-auth) #result_list tbody td[data-label]:not(.action-checkbox,.field-status,
+    .field-edit_link,.field-restore_link,.field-device_actions)::before {
+        content: attr(data-label); color: var(--muted); font-size: 13px;
+    }
+    :is(.app-routing,.app-auth) #changelist #result_list tbody tr > td:is(.field-edit_link,.field-device_actions,.field-restore_link) {
+        padding-top: 8px; border-top: 1px solid var(--line); margin-top: 6px; text-align: right;
+    }
+    #content a.crm-row-action:any-link { min-height: 42px; padding-inline: 14px; font-size: 14px; }
+}
+
+@media (max-width: 520px) {
+    #changelist .actions .crm-selection { min-height: 48px; flex-flow: column nowrap; align-items: flex-start; justify-content: center; row-gap: 0; }
+    #changelist .actions .crm-selection span:not(.hidden):has(a) { display: flex; height: 28px; }
+    #changelist .actions .crm-selection span:not(.hidden) { width: 100%; line-height: 20px; }
+    #changelist .actions .crm-selection a { min-height: 28px; }
+    #content .crm-heading .object-tools:has(li:nth-child(3)) > li :is(a, summary) { gap: 4px; }
+}
+@media (max-width: 410px) {
+    #content .crm-heading .object-tools:has(li:nth-child(3)) > li > a::before { display: none; }
+    #content .crm-heading .object-tools:has(li:nth-child(3)) :is(a,summary) { font-size: 13px; padding-inline: 4px; gap: 4px; }
+}
+
+#content .crm-toolbar #searchbar { text-overflow: ellipsis; }
+#content .crm-heading .object-tools > li { min-width: 0; }
+#content .crm-heading .object-tools:has(.crm-transfer) .crm-dropdown summary { font-size: 14px; }
+@media(max-width: 520px) {
+    .app-auth .crm-filters { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); width: 100%; }
+    .app-auth .crm-filters .crm-dropdown summary { width: 100%; justify-content: space-between; }
+    #content .crm-toolbar #searchbar { font-size: 14px; }
+}
+@media(max-width: 359px) {
+    #content .crm-heading .object-tools:has(.crm-transfer) .crm-dropdown summary { font-size: 12px; }
+}

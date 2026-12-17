@@ -1,0 +1,19 @@
+{% load i18n %}
+<div class="actions">
+  <div class="crm-selection" aria-live="polite">
+    <span class="action-counter" data-actions-icnt="{{ cl.result_list|length }}">{{ selection_note }}</span>
+    {% if cl.result_count != cl.result_list|length %}
+      <span class="all hidden">已选全部 {{ cl.result_count }} 条</span>
+      <span class="question hidden"><a role="button" href="#">全选 {{ cl.result_count }} 条</a></span>
+      <span class="clear hidden"><a role="button" href="#">清除选择</a></span>
+    {% endif %}
+  </div>
+  {% for field in action_form %}{% if field.name != "action" %}{{ field }}{% endif %}{% endfor %}
+  <select name="action" aria-label="批量操作" required>
+    <option value="">批量操作</option>
+    {% for key, label in action_form.fields.action.choices %}{% if key %}
+      <option value="{{ key }}">{% if key == "delete_selected" %}删除所选{% elif key == "enable_rules" %}启用所选{% elif key == "disable_rules" %}停用所选{% else %}{{ label }}{% endif %}</option>
+    {% endif %}{% endfor %}
+  </select>
+  <button type="submit" class="button" name="index" value="{{ action_index|default:0 }}">执行</button>
+</div>

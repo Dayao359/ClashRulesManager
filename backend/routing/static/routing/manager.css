@@ -1,0 +1,356 @@
+/* Shared admin shell and controls. The colour scheme follows Django's theme switch. */
+:root {
+    color-scheme: light;
+    --canvas: #f3f6f6;
+    --surface: #fff;
+    --subtle: #f0f5f4;
+    --line: #dce5e4;
+    --control-line: #c6d4d3;
+    --ink: #162e32;
+    --muted: #526a6e;
+    --brand: #10685f;
+    --brand-hover: #085249;
+    --brand-tint: #e0f2ed;
+    --active-text: #095e51;
+    --active-dot: #149272;
+    --focus: #078782;
+    --danger: #ad3037;
+    --danger-bg: #fff1f0;
+    --warn: #845017;
+    --warn-bg: #fff6e4;
+    --mast: #103e3c;
+    --on-mast: #f6fffc;
+    --mast-muted: #d0e8e5;
+    --mast-accent: #9ee8d4;
+    --control-radius: 8px;
+    --panel-radius: 14px;
+    --gap: 8px;
+    --inset: 20px;
+    --gutter: clamp(16px, 3.1vw, 48px);
+    --control-h: 40px;
+    --ease: 150ms ease-out;
+}
+
+html[data-theme="dark"] {
+    color-scheme: dark;
+    --canvas: #111a1c;
+    --surface: #1a272a;
+    --subtle: #223236;
+    --line: #33484b;
+    --control-line: #486267;
+    --ink: #e8f3f0;
+    --muted: #a8bebf;
+    --brand: #79dfc6;
+    --brand-hover: #a0eddb;
+    --brand-tint: #1c433c;
+    --active-text: #8ce9d4;
+    --active-dot: #6ce1bd;
+    --focus: #77e3ca;
+    --danger: #ffb1b4;
+    --danger-bg: #45252b;
+    --warn: #ffdb99;
+    --warn-bg: #443825;
+    --mast: #102c2d;
+}
+@media (prefers-color-scheme: dark) {
+    html[data-theme="auto"] {
+        color-scheme: dark;
+        --canvas: #111a1c;
+        --surface: #1a272a;
+        --subtle: #223236;
+        --line: #33484b;
+        --control-line: #486267;
+        --ink: #e8f3f0;
+        --muted: #a8bebf;
+        --brand: #79dfc6;
+        --brand-hover: #a0eddb;
+        --brand-tint: #1c433c;
+        --active-text: #8ce9d4;
+        --active-dot: #6ce1bd;
+        --focus: #77e3ca;
+        --danger: #ffb1b4;
+        --danger-bg: #45252b;
+        --warn: #ffdb99;
+        --warn-bg: #443825;
+        --mast: #102c2d;
+    }
+}
+html[data-theme], :root {
+    --primary: #116960;
+    --secondary: var(--mast);
+    --accent: var(--mast-accent);
+    --header-branding-color: var(--on-mast);
+    --header-color: var(--on-mast);
+    --header-link-color: var(--on-mast);
+    --breadcrumbs-bg: var(--surface);
+    --breadcrumbs-fg: var(--ink);
+    --breadcrumbs-link-fg: var(--muted);
+    --link-fg: var(--brand);
+    --link-hover-color: var(--brand-hover);
+    --link-selected-fg: var(--brand);
+    --body-bg: var(--surface);
+    --body-fg: var(--ink);
+    --body-quiet-color: var(--muted);
+    --body-loud-color: var(--ink);
+    --border-color: var(--control-line);
+    --hairline-color: var(--line);
+    --darkened-bg: var(--subtle);
+    --selected-bg: var(--subtle);
+    --selected-row: var(--brand-tint);
+    --button-bg: #10685f;
+    --button-hover-bg: #085249;
+    --default-button-bg: var(--button-bg);
+    --default-button-hover-bg: var(--button-hover-bg);
+    --button-fg: white;
+    --error-fg: var(--danger);
+    --message-success-bg: var(--brand-tint);
+    --message-error-bg: var(--danger-bg);
+    --message-warning-bg: var(--warn-bg);
+    --font-family-primary: "Segoe UI Variable", "Segoe UI", "Microsoft YaHei UI", "PingFang SC", sans-serif;
+    --font-family-monospace: Consolas, ui-monospace, monospace;
+}
+html { overflow-y: scroll; }
+html, body, #container { background: var(--canvas); color: var(--ink); }
+body, input, textarea, select, button { font: 14px/1.55 var(--font-family-primary); }
+body { font-variant-numeric: tabular-nums; text-underline-offset: 3px; }
+body * { scrollbar-color: var(--control-line) transparent; }
+::selection { color: white; background: #116b62; }
+:is(input, textarea) { caret-color: var(--brand); }
+#container :focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+#container a, #container button, #container input[type="submit"], .crm-dropdown > summary {
+    transition: background-color var(--ease), color var(--ease), border-color var(--ease);
+}
+#container #header {
+    display: flex; flex: none; align-items: center; justify-content: space-between; flex-flow: row wrap;
+    padding: 0 var(--gutter); height: auto; min-height: 64px;
+    color: var(--on-mast); background: var(--mast); overflow: visible;
+    position: relative; z-index: 30; box-sizing: border-box;
+}
+#header #branding { margin: 0; float: none; min-width: 0; }
+#header #site-name { font-size: 20px; font-weight: 650; letter-spacing: -.4px; margin: 0; }
+#header #site-name a { display: inline-flex; align-items: center; gap: 12px; color: var(--on-mast); }
+#site-name a::before, .crm-account summary::before, .crm-dropdown summary::after,
+.crm-account .password::before, #logout-form button::before, .crm-quick a::before,
+#nav-sidebar th a::before, .dashboard .module th a::before,
+#content .object-tools a:is(.addlink,.preview-link,.export-link,.import-link)::before,
+.crm-row-action::before, .crm-popover a[aria-current]::after, .crm-empty::before {
+    content: ""; display: inline-block; flex: none; width: var(--icon-size, 18px);
+    height: var(--icon-size, 18px); background-color: currentColor;
+    mask: var(--icon) center / contain no-repeat;
+}
+#site-name a::before { --icon: url(icons/route.svg); --icon-size: 28px; background-color: var(--mast-accent); }
+#header #user-tools {
+    display: flex; align-items: center; gap: 12px; margin: 0; padding: 0; float: none;
+    text-transform: none; letter-spacing: normal; font-size: 14px; color: var(--on-mast);
+}
+#header .theme-toggle {
+    display: grid; place-items: center; height: 40px; width: 40px; padding: 0;
+    border-radius: var(--control-radius); color: var(--mast-muted);
+}
+#header .theme-toggle svg { height: 22px; width: 22px; fill: var(--mast-muted); color: var(--mast); }
+#header .theme-toggle:hover, #header .crm-account summary:hover, #header .crm-account[open] summary {
+    background-color: #ffffff1a;
+}
+#header #user-tools :focus-visible, #site-name a:focus-visible { outline-color: var(--mast-accent); }
+/* Django renders the current crumb as plain text and its ancestors as links.
+   Inline flow gives both the same spacing on either side of the separator. */
+#container .breadcrumbs {
+    display: block; word-spacing: .5em; font-weight: 500;
+    background: var(--surface); border-bottom: 1px solid var(--line);
+    color: var(--muted); padding: 10px var(--gutter); font-size: 13px;
+    line-height: 1.65; word-break: keep-all; overflow-wrap: anywhere; text-align: left;
+}
+#container .breadcrumbs a { color: var(--brand); }
+#container .breadcrumbs a:hover { text-decoration: underline; }
+#container main.content { min-width: 0; }
+#container #content {
+    padding: 32px var(--gutter) 44px; max-width: 1440px; width: 100%; margin: 0 auto;
+    box-sizing: border-box;
+}
+#content h1 { color: var(--ink); font-weight: 650; font-size: 26px; line-height: 1.35; margin: 0 0 20px; }
+#content > h2 { color: var(--muted); font-size: 15px; font-weight: 500; overflow-wrap: anywhere; }
+#content h2 { line-height: 1.55; }
+#content h1, #content h2 { text-wrap: balance; }
+#content p, #content label, #content select, #content input, #content button { font-size: 14px; }
+#container ul.messagelist { margin: 16px var(--gutter) 0; }
+#container ul.messagelist li { border-radius: 10px; color: var(--ink); padding-block: 12px; background-position: 16px 14px; }
+#container #footer { padding: 0; }
+
+/* Keep Django's collapsible navigation and keyboard filter on wide screens. */
+.crm-quick { display: none; }
+.model-rule { --icon: url(icons/list-details.svg); }
+.model-policy { --icon: url(icons/stack.svg); }
+.model-release { --icon: url(icons/history.svg); }
+.model-device { --icon: url(icons/devices.svg); }
+.model-user { --icon: url(icons/users.svg); }
+.model-group { --icon: url(icons/users-group.svg); }
+#main #toggle-nav-sidebar {
+    background: var(--surface); border-color: var(--line); color: var(--muted); flex-basis: 24px;
+}
+#main #toggle-nav-sidebar:hover { background: var(--brand-tint); color: var(--brand); }
+#main #nav-sidebar {
+    flex-basis: 218px; margin-left: -219px; padding: 16px 12px; box-sizing: border-box;
+    border-right: 1px solid var(--line); border-top: 0;
+}
+#main.shifted #nav-sidebar { margin-left: 0; }
+#main.shifted #nav-sidebar + .content { max-width: calc(100% - 242px); }
+#main:not(.shifted) #nav-sidebar + .content { max-width: calc(100% - 24px); }
+#main #nav-sidebar #nav-filter { margin: 4px 0 22px; height: 36px; padding: 8px 12px; font-size: 13px; }
+#nav-sidebar .module { margin: 0 0 24px; }
+#nav-sidebar .module table { border-spacing: 0 3px; border-collapse: separate; }
+#nav-sidebar .module caption {
+    background: none; font-weight: 550; letter-spacing: normal; padding: 4px 10px;
+}
+#nav-sidebar .module caption a.section:any-link { color: var(--muted); font-size: 13px; }
+#nav-sidebar .module tr { background: none; }
+#nav-sidebar .module :is(th,td) { padding: 0; border: 0; vertical-align: middle; }
+#nav-sidebar .module th { border-radius: 8px; }
+
+#nav-sidebar .module th a, .dashboard #content .module th a {
+    display: flex; align-items: center; gap: 10px; color: var(--ink); font-weight: 500;
+    padding: 11px 10px; font-size: 14px; line-height: 1.5;
+}
+#nav-sidebar .module th a::before, .dashboard #content .module th a::before { color: var(--brand); }
+#nav-sidebar .module tr:hover > * { background-color: var(--subtle); }
+#nav-sidebar .module tr.current-model > * { background-color: var(--brand-tint); }
+#nav-sidebar .module th a[aria-current] { color: var(--active-text); font-weight: 650; }
+/* Action hierarchy shared across list tools, confirmation pages and editor forms. */
+#content :is(input[type="submit"], button[type="submit"], .button, .object-tools a, .crm-row-action,
+            .crm-work form > a, .crm-work > a, .crm-work > p > a:only-child, .submit-row a, .cancel-link),
+#content .crm-dropdown summary {
+    display: inline-flex; align-items: center; justify-content: center; gap: var(--gap);
+    min-height: var(--control-h); width: auto; height: auto; box-sizing: border-box;
+    padding: 8px 14px; margin: 0; border: 1px solid var(--control-line); border-radius: var(--control-radius);
+    background: var(--surface); color: var(--ink); font: 550 14px/1.4 var(--font-family-primary);
+    box-shadow: none; letter-spacing: normal; text-transform: none; text-decoration: none;
+    cursor: pointer; white-space: nowrap; vertical-align: middle;
+}
+#content :is(.object-tools li a.addlink, .submit-row input.default, .crm-work [type="submit"],
+             .crm-first [type="submit"]), .login #content .submit-row input[type=submit] {
+    background: var(--button-bg); border-color: var(--button-bg); color: white;
+}
+#content .object-tools a.addlink { --icon: url(icons/plus.svg); }
+#content .object-tools a.import-link { --icon: url(icons/file-import.svg); }
+#content .object-tools a.export-link { --icon: url(icons/file-export.svg); }
+#content .object-tools a.preview-link { --icon: url(icons/list-search.svg); }
+#content a.crm-row-action:any-link { --icon-size: 16px; min-height: 34px; font-size: 13px; padding: 6px 10px; gap: 6px; color: var(--brand); }
+.crm-row-action.edit { --icon: url(icons/pencil.svg); }
+.crm-row-action.issue { --icon: url(icons/key.svg); }
+.crm-row-action.restore { --icon: url(icons/restore.svg); }
+#content :is(input[type=submit], button[type=submit], .button, .object-tools a, .crm-row-action, .submit-row a,
+    .crm-work form > a, .crm-work > a, .crm-work > p > a:only-child, .cancel-link):hover,
+#content .crm-dropdown summary:hover, #content .crm-dropdown[open] summary {
+    color: var(--active-text); border-color: var(--brand); background: var(--brand-tint);
+}
+#content :is(.object-tools li a.addlink, .submit-row input.default, .crm-work [type="submit"],
+             .crm-first [type="submit"]):hover, .login #content .submit-row input[type=submit]:hover {
+    background: var(--button-hover-bg); border-color: var(--button-hover-bg); color: white;
+}
+#content :is(input,button,select,textarea):disabled { opacity: .65; cursor: not-allowed; }
+#content .object-tools { display: flex; overflow: visible; flex-wrap: wrap; align-items: center; gap: var(--gap); padding: 0; margin: 0; }
+#content .object-tools li { margin: 0; padding: 0; height: auto; float: none; }
+#content .object-tools a { float: none; }
+#content .object-tools .crm-transfer .crm-popover a {
+    display: flex; width: 100%; border: 0; justify-content: flex-start; white-space: normal;
+}
+#content .object-tools .crm-popover { left: auto; right: 0; }
+#content .object-tools .crm-popover a::before { color: var(--brand); }
+#content :is(input:not([type]), input[type=text], input[type=search], input[type=password],
+        input[type=number], input[type=email], input[type=url], select:not([multiple]), textarea),
+#nav-sidebar #nav-filter {
+    background-color: var(--surface); color: var(--ink); border: 1px solid var(--control-line);
+    border-radius: var(--control-radius); padding: 8px 12px; box-sizing: border-box;
+    font: 400 14px/1.5 var(--font-family-primary); max-width: 100%; min-height: var(--control-h);
+    height: auto; margin: 0;
+}
+#content :is(input,textarea)::placeholder, #nav-sidebar #nav-filter::placeholder { color: var(--muted); opacity: 1; }
+#content select:not([multiple]) { padding-right: 26px; }
+#content :is(input[type=checkbox],input[type=radio]) { width: 17px; height: 17px; accent-color: var(--brand); cursor: pointer; }
+#content input[type=checkbox] { flex-shrink: 0; }
+#content .crm-work textarea, #content pre {
+    font: 14px/1.65 var(--font-family-monospace); overflow-wrap: anywhere; white-space: pre-wrap;
+}
+#content #changelist :is(input, select), #content .actions button { box-shadow: none; }
+
+/* Draw the focus indicator over the field's edge, without resizing the control.
+   Buttons, links and checkboxes retain their separate keyboard focus ring. */
+#container :is(input:not([type]), input[type=text], input[type=search], input[type=password],
+    input[type=number], input[type=email], input[type=url], input[type=tel], select, textarea):focus,
+#nav-sidebar #nav-filter:focus {
+    border-color: var(--focus);
+    outline: 2px solid var(--focus);
+    outline-offset: -2px;
+}
+
+/* Disclosure menus open under their own controls. */
+.crm-dropdown { position: relative; }
+.crm-dropdown > summary {
+    display: inline-flex; list-style: none; cursor: pointer; align-items: center; gap: 8px;
+}
+.crm-dropdown > summary::-webkit-details-marker { display: none; }
+.crm-dropdown > summary::after { --icon: url(icons/chevron-down.svg); --icon-size: 15px; }
+.crm-dropdown[open] > summary::after { transform: rotate(180deg); }
+.crm-popover {
+    position: absolute; top: calc(100% + 6px); left: 0; z-index: 12;
+    padding: 6px; background: var(--surface); box-shadow: 0 6px 24px #092d3830;
+    min-width: 152px; max-width: min(280px, 80vw); width: max-content;
+    max-height: min(44vh, 400px); overflow-y: auto; border-radius: 10px;
+}
+.crm-popover.align-end, .crm-account .crm-popover, .crm-sort .crm-popover { left: auto; right: 0; }
+.crm-dropdown:not([open]) > .crm-popover { display: none; }
+#container .crm-popover a, #header .crm-popover #logout-form button {
+    display: flex; align-items: center; gap: 8px; padding: 10px; min-height: 38px;
+    text-align: left; width: 100%; box-sizing: border-box; line-height: 1.5;
+    background: none; border: 0; color: var(--ink); border-radius: 6px;
+    font-size: 14px; font-weight: 500; text-transform: none; letter-spacing: normal;
+    overflow-wrap: anywhere; cursor: pointer;
+}
+#container .crm-popover a:hover, #header .crm-popover #logout-form button:hover { background: var(--subtle); }
+#container .crm-popover a[aria-current] { background: var(--brand-tint); color: var(--active-text); }
+.crm-popover a[aria-current]::after { --icon: url(icons/check.svg); --icon-size: 16px; margin-left: auto; }
+.crm-account summary { min-height: 40px; padding: 0 8px; border-radius: 8px; }
+.crm-account summary span { max-width: 18ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.crm-account summary::before { --icon: url(icons/user-circle.svg); --icon-size: 20px; }
+.crm-account .password::before { --icon: url(icons/lock.svg); }
+.crm-account #logout-form button::before { --icon: url(icons/logout.svg); }
+
+@media (max-width: 1050px) {
+    #main #nav-sidebar, #main #toggle-nav-sidebar { display: none; }
+    #main.shifted #nav-sidebar + .content, #main:not(.shifted) #nav-sidebar + .content { max-width: 100%; }
+    #container #header { min-height: 56px; }
+    #header #branding { display: grid; align-content: center; min-height: 56px; }
+    #header .crm-quick {
+        display: flex; flex: 1 0 100%; justify-content: flex-start; gap: 28px;
+        border-top: 1px solid #ffffff26;
+    }
+    #header .crm-quick a {
+        display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+        border-bottom: 3px solid transparent; padding-top: 3px;
+        font: 500 14px/1.45 var(--font-family-primary); color: var(--mast-muted);
+        min-height: 46px; box-sizing: border-box;
+    }
+    .crm-quick a::before { --icon-size: 17px; }
+    #header .crm-quick a[aria-current] { color: white; border-color: var(--mast-accent); font-weight: 650; }
+    #container #content { padding-top: 24px; }
+}
+@media (max-width: 600px) {
+    :root { --gutter: 16px; --inset: 16px; --control-h: 44px; }
+    #header #site-name { font-size: clamp(14px, 4.25vw, 18px); }
+    #header #site-name a { gap: 8px; }
+    #site-name a::before { --icon-size: 22px; }
+    #header #user-tools { gap: 4px; }
+    /* Distribute tabs against the same viewport width with and without a scrollbar. */
+    #header .crm-quick {
+        flex: 0 0 100%; min-width: 0; justify-content: space-evenly; gap: 4px;
+    }
+    #header .crm-quick a { font-size: clamp(12px,3.6vw,14px); }
+    .crm-quick a::before, .crm-account summary span { display: none; }
+    .crm-account summary { gap: 2px; padding: 0 4px; }
+    #container .breadcrumbs { word-spacing: .25em; padding-block: 9px; }
+    #content h1 { font-size: 23px; }
+    #content :is(input:not([type]), input[type=text], input[type=search], input[type=password],
+            input[type=number], select:not([multiple]), textarea) { font-size: 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    #container *, #container *::before, #container *::after { transition: none !important; animation: none !important; }
+}
